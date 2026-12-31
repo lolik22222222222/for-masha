@@ -151,11 +151,13 @@ function scratch(c,done){
  x.fillStyle="#cfe0f7";x.fillRect(0,0,w,h);x.fillStyle="#fff";
  for(let i=0;i<60;i++){x.font=8+Math.random()*18+"px serif";x.fillText("❄",Math.random()*w,Math.random()*h)}
  x.globalCompositeOperation="destination-out";
- let down=false;
- const wipe=e=>{if(!down)return;const r=c.getBoundingClientRect();x.beginPath();x.arc(e.clientX-r.left,e.clientY-r.top,26,0,7);x.fill()};
- c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);wipe(e)};
+ let last=null;x.lineWidth=60;x.lineCap=x.lineJoin="round";
+ const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height]};
+ const wipe=e=>{if(!last)return;const q=pos(e);x.beginPath();x.moveTo(...last);x.lineTo(q[0]+.1,q[1]);x.stroke();last=q};
+ c.onpointerdown=e=>{last=pos(e);c.setPointerCapture(e.pointerId);wipe(e)};
  c.onpointermove=wipe;
- c.onpointerup=()=>{down=false;const d=x.getImageData(0,0,w,h).data;let n=0;
+ c.onpointercancel=()=>last=null;
+ c.onpointerup=()=>{last=null;const d=x.getImageData(0,0,w,h).data;let n=0;
   for(let i=3;i<d.length;i+=64)if(d[i]<20)n++;
   if(n>d.length/64*.45){c.style.opacity=0;c.style.pointerEvents="none";done&&done()}};
 }
