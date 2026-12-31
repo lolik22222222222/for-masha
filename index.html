@@ -161,11 +161,12 @@ function scratch(c,done){
 }
 scratch($("#frost"),()=>show("#b0"));
 
+for(let i=1;i<=5;i++)new Image().src=`photo${i}.jpg`;
 const seen=new Set(),COLORS=["#e0314f","#e8a317","#3a6fe0","#9b45c9","#18a5a0"];
 [[155,110],[120,210],[200,235],[85,310],[215,315]].forEach(([x,y],i)=>{
  const b=document.createElement("button");b.className="orn";b.setAttribute("aria-label","Игрушка "+(i+1));
  b.style.cssText=`left:${x}px;top:${y}px;--c:${COLORS[i]};animation-delay:-${i*.4}s`;
- b.onclick=()=>{$(".big").style.setProperty("--c",COLORS[i]);const p=$("#pic");p.style.display="";p.onerror=()=>p.style.display="none";p.src=`photo${i+1}.jpg`;
+ b.onclick=()=>{$(".big").style.setProperty("--c",COLORS[i]);const p=$("#pic");p.removeAttribute("src");p.style.display="";p.style.visibility="hidden";p.onload=()=>p.style.visibility="";p.onerror=()=>p.style.display="none";p.src=`photo${i+1}.jpg`;
   $("#cap").textContent=TEXTS[i];b.classList.add("seen");seen.add(i);show("#modal")};
  $("#tree").append(b);
 });
