@@ -147,11 +147,13 @@ document.querySelectorAll(".next").forEach(b=>b.onclick=()=>{
 });
 
 function scratch(c,done){
- const w=c.width=c.offsetWidth,h=c.height=c.offsetHeight,x=c.getContext("2d");
- x.fillStyle="#cfe0f7";x.fillRect(0,0,w,h);x.fillStyle="#fff";
- for(let i=0;i<60;i++){x.font=8+Math.random()*18+"px serif";x.fillText("❄",Math.random()*w,Math.random()*h)}
- x.globalCompositeOperation="destination-out";
- let last=null;x.lineWidth=60;x.lineCap=x.lineJoin="round";
+ const x=c.getContext("2d");let w=0,h=0,last=null;
+ const paint=()=>{const nw=c.offsetWidth,nh=c.offsetHeight;if(!nw||!nh||(nw==w&&nh==h))return;
+  w=c.width=nw;h=c.height=nh;
+  x.globalCompositeOperation="source-over";x.fillStyle="#cfe0f7";x.fillRect(0,0,w,h);x.fillStyle="#fff";
+  for(let i=0;i<60;i++){x.font=8+Math.random()*18+"px serif";x.fillText("❄",Math.random()*w,Math.random()*h)}
+  x.globalCompositeOperation="destination-out";x.lineWidth=60;x.lineCap=x.lineJoin="round";};
+ paint();new ResizeObserver(paint).observe(c);
  const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height]};
  const wipe=e=>{if(!last)return;const q=pos(e);x.beginPath();x.moveTo(...last);x.lineTo(q[0]+.1,q[1]);x.stroke();last=q};
  c.onpointerdown=e=>{last=pos(e);c.setPointerCapture(e.pointerId);wipe(e)};
